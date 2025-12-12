@@ -1,0 +1,61 @@
+name: Test Self-Hosted Runner
+
+on:
+  workflow_dispatch:  # Déclenchement manuel
+
+jobs:
+  test-runner:
+    runs-on: self-hosted
+    
+    steps:
+    - name: 🎯 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 🖥️ System info
+      run: |
+        echo "========================================="
+        echo "INFORMATIONS SYSTÈME"
+        echo "========================================="
+        echo "Hostname: $(hostname)"
+        echo "OS: $(lsb_release -d | cut -f2)"
+        echo "Kernel: $(uname -r)"
+        echo "CPU: $(nproc) cores"
+        echo "Memory: $(free -h | grep Mem | awk '{print $2}')"
+        echo "Disk: $(df -h / | tail -1 | awk '{print $4}') available"
+        
+    - name: 🐳 Docker version
+      run: |
+        echo "========================================="
+        echo "DOCKER"
+        echo "========================================="
+        docker --version
+        docker compose version
+        
+    - name: 🟢 Node.js version
+      run: |
+        echo "========================================="
+        echo "NODE.JS"
+        echo "========================================="
+        node --version || echo "Node.js not installed"
+        npm --version || echo "npm not installed"
+        
+    - name: 🐘 PHP version
+      run: |
+        echo "========================================="
+        echo "PHP"
+        echo "========================================="
+        php --version || echo "PHP not installed"
+        
+    - name: 🐳 Test Docker container
+      run: |
+        echo "========================================="
+        echo "TEST DOCKER"
+        echo "========================================="
+        docker run --rm hello-world
+        
+    - name: ✅ Success
+      run: |
+        echo "========================================="
+        echo "✅ RUNNER TEST RÉUSSI !"
+        echo "========================================="
+        echo "Le runner self-hosted fonctionne parfaitement !"
